@@ -23,11 +23,23 @@ export const jobs = sqliteTable(
     location: text("location"),
     remote: integer("remote", { mode: "boolean" }).notNull().default(false),
     description: text("description"),
+    tags: text("tags", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
+    /** "local" (in one of the profile's places) or "remote-anywhere". */
+    locationFit: text("location_fit", { enum: ["local", "remote-anywhere"] }),
+    /** Salary as the source wrote it, when it isn't given as numbers. */
+    salaryText: text("salary_text"),
     salaryMin: integer("salary_min"),
     salaryMax: integer("salary_max"),
     salaryCurrency: text("salary_currency"),
     postedAt: integer("posted_at", { mode: "timestamp" }),
     keywordScore: real("keyword_score"),
+    matchedSkills: text("matched_skills", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
     llmScore: real("llm_score"),
     llmReasons: text("llm_reasons", { mode: "json" }).$type<{
       summary: string;
@@ -45,6 +57,7 @@ export const jobs = sqliteTable(
   (t) => [
     uniqueIndex("jobs_dedupe_key_idx").on(t.dedupeKey),
     index("jobs_status_idx").on(t.status),
+    index("jobs_keyword_score_idx").on(t.keywordScore),
   ],
 );
 
@@ -104,9 +117,13 @@ export const fetchRuns = sqliteTable("fetch_runs", {
   startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
   finishedAt: integer("finished_at", { mode: "timestamp" }),
   found: integer("found").notNull().default(0),
+  /** Jobs that passed the title and location filters. */
+  kept: integer("kept").notNull().default(0),
   inserted: integer("inserted").notNull().default(0),
   error: text("error"),
 });
+
+export type FetchRun = typeof fetchRuns.$inferSelect;
 
 export type Job = typeof jobs.$inferSelect;
 export type Profile = typeof profile.$inferSelect;

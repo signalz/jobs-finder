@@ -9,6 +9,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { db } from "../src/lib/db/client";
+import { rescoreAll } from "../src/lib/pipeline/ingest";
 import { writeProfile } from "../src/lib/profile/repo";
 import { profileInputSchema } from "../src/lib/profile/schema";
 
@@ -25,8 +26,10 @@ if (!result.success) {
 }
 
 await writeProfile(db, result.data);
+const rescored = await rescoreAll(db, result.data);
 const p = result.data;
 console.log(
   `Saved profile from ${path}: ${p.skills.length} skills, ${p.roles.length} roles, ` +
-    `locations [${p.locations.join(", ")}]${p.includeRemote ? " + remote" : ""}.`,
+    `locations [${p.locations.join(", ")}]${p.includeRemote ? " + remote" : ""}. ` +
+    `Re-scored ${rescored} stored jobs.`,
 );

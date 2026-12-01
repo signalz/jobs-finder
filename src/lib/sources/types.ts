@@ -7,7 +7,10 @@ export interface RawJob {
   company: string;
   location?: string;
   remote?: boolean;
+  /** Plain text, not HTML. */
   description?: string;
+  tags?: string[];
+  salaryText?: string;
   salaryMin?: number;
   salaryMax?: number;
   salaryCurrency?: string;
@@ -33,5 +36,9 @@ export interface JobSource {
   kind: "api" | "feed" | "scraper";
   /** False when a required API key is missing; the source is then skipped. */
   isConfigured(): boolean;
+  /** Minimum minutes between automatic fetches, to respect the source's rate limits. */
+  minIntervalMinutes: number;
+  /** Shown next to each job, as some sources ask for a link back. */
+  homepage: string;
   fetch(query: SearchQuery, signal?: AbortSignal): Promise<RawJob[]>;
 }

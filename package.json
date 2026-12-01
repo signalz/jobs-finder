@@ -14,7 +14,8 @@
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
     "test:watch": "vitest",
-    "profile:seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed-profile.mts"
+    "profile:seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed-profile.mts",
+    "fetch": "node --env-file-if-exists=.env.local --import tsx scripts/fetch.mts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

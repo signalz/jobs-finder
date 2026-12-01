@@ -1,0 +1,25 @@
+{
+  "$comment": "Company job boards to watch. Slugs are the part of the board URL after the host, e.g. boards.greenhouse.io/<slug>, jobs.lever.co/<slug>, jobs.ashbyhq.com/<slug>. Only jobs in Vietnam or remote-anywhere, with a software title, are kept.",
+  "greenhouse": [
+    "axon",
+    "agoda",
+    "gitlab",
+    "vercel",
+    "grafanalabs",
+    "canonical",
+    "cloudflare",
+    "figma",
+    "datadog"
+  ],
+  "lever": ["spotify"],
+  "ashby": [
+    "supabase",
+    "posthog",
+    "linear",
+    "replit",
+    "sentry",
+    "notion",
+    "zapier",
+    "ramp"
+  ]
+}

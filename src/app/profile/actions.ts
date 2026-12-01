@@ -1,6 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { db } from "@/lib/db";
+import { rescoreAll } from "@/lib/pipeline/ingest";
 import { profileInputSchema, saveProfile } from "@/lib/profile";
 
 export type SaveProfileState =
@@ -31,6 +33,9 @@ export async function saveProfileAction(
   }
 
   await saveProfile(result.data);
+  // Scores depend on skills and salary, so stored jobs are re-scored.
+  // Location filters apply at fetch time; jobs already stored stay until hidden.
+  await rescoreAll(db, result.data);
   refresh();
   return { status: "saved", at: Date.now() };
 }

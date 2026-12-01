@@ -6,16 +6,27 @@ Finds jobs that match your skills from many sources and ranks them for you. It r
 
 ## Sources
 
-Official APIs and feeds come first, so the app stays within each site's terms. Scrapers may come later as separate adapters that stay off by default.
+Only official APIs and feeds, so the app stays within each site's terms. Every source is free and needs no key.
 
-| Source                                          | Type                  | Covers                                                         |
-| ----------------------------------------------- | --------------------- | -------------------------------------------------------------- |
-| JSearch (RapidAPI)                              | API                   | Google for Jobs, which includes LinkedIn, Glassdoor and Indeed |
-| Adzuna                                          | API                   | Jobs in many countries                                         |
-| Greenhouse / Lever / Ashby                      | Public job-board JSON | Companies you choose to watch                                  |
-| Remotive, RemoteOK, Arbeitnow, We Work Remotely | API / RSS             | Remote jobs                                                    |
+| Source                                         | Type                  | What it adds                                                           |
+| ---------------------------------------------- | --------------------- | ---------------------------------------------------------------------- |
+| [Remotive](https://remotive.com)               | API                   | Remote software jobs (fetched at most every 6 hours, as Remotive asks) |
+| [Remote OK](https://remoteok.com)              | API                   | Remote jobs                                                            |
+| [Jobicy](https://jobicy.com)                   | API                   | Remote dev jobs open to Asia-Pacific (every 6 hours)                   |
+| [We Work Remotely](https://weworkremotely.com) | RSS                   | Front-end and full-stack remote jobs                                   |
+| [Arbeitnow](https://www.arbeitnow.com)         | API                   | Mostly European jobs; few pass the location filter                     |
+| Greenhouse / Lever / Ashby                     | Public job-board JSON | Companies listed in [`config/companies.json`](config/companies.json)   |
 
-A source whose API key is missing is skipped.
+Each job links back to the source it came from.
+
+### How jobs are filtered and ranked
+
+1. **Title**: only software engineering roles are kept (sales, support, design, firmware and similar roles are dropped).
+2. **Location**: a job is kept when it's in one of your profile's locations (Vietnam includes Hanoi, Ho Chi Minh City and Da Nang), or when it's remote and open worldwide, to APAC or Asia, or to a list of countries that includes yours. Remote jobs limited to other regions ("US only", "Remote, Japan") are dropped.
+3. **Score (0–100)**: weighted skills found in the job (title matches count double), plus points for a frontend/web/mobile title and a senior title. Junior titles and salaries below your minimum lose points.
+4. **De-duplication**: the same company and title from several sources becomes one job, listing every source.
+
+To watch more companies, add their board slug to `config/companies.json`. The slug is the part of the board URL after the host, such as `boards.greenhouse.io/<slug>`.
 
 ## Run locally
 
@@ -24,9 +35,10 @@ Requires Node 24 (see `.nvmrc`).
 ```bash
 nvm use
 npm install
-cp .env.example .env.local   # add API keys; all are optional
+cp .env.example .env.local   # API keys are optional
 npm run db:migrate           # creates data/jobs.db
 npm run dev                  # http://localhost:3000
+npm run fetch                # or use "Fetch new jobs" in the app
 ```
 
 ## Your profile
@@ -56,8 +68,8 @@ Everything in `data/` is gitignored, so your profile and resume stay on your mac
 
 1. ~~Scaffold: Next.js, SQLite with Drizzle, source interface~~
 2. ~~Profile page: skills, roles, locations, resume~~
-3. First sources: JSearch, Remotive, Greenhouse/Lever
-4. Pipeline (normalize, de-duplicate, keyword score) and the job list UI
+3. ~~Free sources: Remotive, Remote OK, Jobicy, We Work Remotely, Arbeitnow, Greenhouse/Lever/Ashby boards~~
+4. ~~Pipeline (filter, de-duplicate, keyword score) and the job list UI~~
 5. Claude match scoring with reasons and missing skills
-6. More sources, a `npm run fetch` CLI for cron, and optional scraper adapters
+6. More sources (JSearch for LinkedIn/Glassdoor, Vietnamese job sites), scheduled fetching, and optional scraper adapters
 ```
