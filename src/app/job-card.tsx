@@ -49,7 +49,10 @@ const actionsFor: Record<JobStatus, { status: JobStatus; label: string }[]> = {
 };
 
 export function JobCard({ job }: { job: JobWithListings }) {
-  const score = Math.round(job.keywordScore ?? 0);
+  const keyword = Math.round(job.keywordScore ?? 0);
+  const ai = job.llmScore !== null ? Math.round(job.llmScore) : null;
+  const score = ai ?? keyword;
+  const reasons = ai !== null ? job.llmReasons : null;
   const primary = job.listings[0]?.url;
   const pay = salary(job);
   const posted = ago(job.postedAt);
@@ -79,13 +82,67 @@ export function JobCard({ job }: { job: JobWithListings }) {
             )}
           </p>
         </div>
-        <span
-          title="Keyword match score"
-          className={`shrink-0 rounded-md px-2 py-0.5 text-sm font-semibold tabular-nums ${scoreClass(score)}`}
-        >
-          {score}
+        <span className="flex shrink-0 flex-col items-end gap-0.5">
+          <span
+            title={
+              ai !== null
+                ? `Claude's match score (${job.llmModel})`
+                : "Keyword match score"
+            }
+            className={`rounded-md px-2 py-0.5 text-sm font-semibold tabular-nums ${scoreClass(score)}`}
+          >
+            {ai !== null && (
+              <span className="mr-1 text-[10px] font-medium opacity-70">
+                AI
+              </span>
+            )}
+            {score}
+          </span>
+          {ai !== null && (
+            <span className="text-[10px] text-zinc-500 tabular-nums">
+              keywords {keyword}
+            </span>
+          )}
         </span>
       </div>
+
+      {reasons && (
+        <div className="flex flex-col gap-1.5 text-sm">
+          <p className="text-zinc-700 dark:text-zinc-300">{reasons.summary}</p>
+          {reasons.eligibility !== "eligible" && (
+            <p
+              className={`text-xs ${
+                reasons.eligibility === "restricted"
+                  ? "text-red-700 dark:text-red-400"
+                  : "text-amber-700 dark:text-amber-400"
+              }`}
+            >
+              {reasons.eligibility === "restricted"
+                ? "May not be open to you: "
+                : "Location unclear: "}
+              {reasons.eligibilityNote}
+            </p>
+          )}
+          {reasons.missing.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-zinc-500">Gaps:</span>
+              {reasons.missing.map((m) => (
+                <span
+                  key={m}
+                  className="rounded-full border border-red-200 px-2 py-0.5 text-red-800 dark:border-red-900 dark:text-red-300"
+                >
+                  {m}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {job.llmError && ai === null && (
+        <p className="text-xs text-amber-700 dark:text-amber-400">
+          Claude couldn&apos;t score this job: {job.llmError}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="rounded-full border border-zinc-300 px-2 py-0.5 dark:border-zinc-700">
@@ -96,7 +153,7 @@ export function JobCard({ job }: { job: JobWithListings }) {
             {pay}
           </span>
         )}
-        {job.matchedSkills.slice(0, 8).map((s) => (
+        {(reasons?.matched ?? job.matchedSkills).slice(0, 8).map((s) => (
           <span
             key={s}
             className="rounded-full bg-zinc-100 px-2 py-0.5 dark:bg-zinc-800"

@@ -12,6 +12,7 @@ import {
 import { getProfile } from "@/lib/profile";
 import { sourceById, sources } from "@/lib/sources";
 import { FetchPanel } from "./fetch-panel";
+import { MatchPanel } from "./match-panel";
 import { JobCard } from "./job-card";
 
 const statusLabels: Record<JobStatus, string> = {
@@ -154,6 +155,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <div className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Jobs</h1>
         <FetchPanel />
+        <MatchPanel />
       </div>
       <Suspense
         fallback={<p className="text-sm text-zinc-500">Loading jobs…</p>}

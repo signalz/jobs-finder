@@ -8,6 +8,7 @@ import {
   inArray,
   like,
   or,
+  sql,
   type SQL,
 } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -20,6 +21,9 @@ export interface JobFilters {
   source: string | null;
   q: string;
 }
+
+/** Claude's score when the job has one, otherwise the keyword score. */
+const effectiveScore = sql<number>`coalesce(${jobs.llmScore}, ${jobs.keywordScore})`;
 
 const asOne = (v: string | string[] | undefined) =>
   Array.isArray(v) ? v[0] : v;
@@ -45,7 +49,7 @@ function where(f: Omit<JobFilters, "status">): SQL[] {
   const conds: SQL[] = [];
   if (f.fit === "local") conds.push(eq(jobs.locationFit, "local"));
   if (f.fit === "remote") conds.push(eq(jobs.locationFit, "remote-anywhere"));
-  if (f.minScore > 0) conds.push(gte(jobs.keywordScore, f.minScore));
+  if (f.minScore > 0) conds.push(gte(effectiveScore, f.minScore));
   if (f.source) {
     conds.push(
       inArray(
@@ -75,7 +79,7 @@ export async function listJobs(f: JobFilters, limit = 200) {
     .select()
     .from(jobs)
     .where(and(eq(jobs.status, f.status), ...where(f)))
-    .orderBy(desc(jobs.keywordScore), desc(jobs.postedAt))
+    .orderBy(desc(effectiveScore), desc(jobs.keywordScore), desc(jobs.postedAt))
     .limit(limit);
 
   const ids = rows.map((r) => r.id);

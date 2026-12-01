@@ -52,17 +52,44 @@ npm run profile:seed                        # or: npm run profile:seed -- path/t
 
 Everything in `data/` is gitignored, so your profile and resume stay on your machine.
 
+## Claude match scoring (optional)
+
+Keyword scores are quick but shallow. Claude reads each job against your resume and returns:
+
+- a 0–100 fit score, which then sorts the list ahead of the keyword score
+- a one- or two-sentence summary of the fit
+- matched strengths and **gaps** (requirements you lack)
+- whether you can actually take the job from your location. Jobs that need US residence or an EU permit, for example, are flagged and capped at 30.
+
+Setup: add `ANTHROPIC_API_KEY` to `.env.local`. Then click **Score with Claude** in the app, or run:
+
+```bash
+npm run match                 # top 30 new/saved jobs without a current Claude score
+npm run match -- --limit 10
 ```
+
+**Cost:**
+
+- Only the best jobs by keyword score are sent, so you choose how many.
+- A job is scored once and scored again only when your profile changes.
+- Your profile and resume form a cached prefix, so each job mostly costs its own description.
+- Each run prints the tokens used and an estimated cost.
+
+The default model is `claude-opus-5-5` at low effort. Set `JOBS_FINDER_MODEL=claude-sonnet-5-5` or `claude-haiku-5-5` to spend less. Job descriptions longer than 15,000 characters are cut off, and the prompt tells Claude when that happens.
 
 ## Scripts
 
-| Script                               | What it does                                            |
-| ------------------------------------ | ------------------------------------------------------- |
-| `npm run dev`                        | Start the app                                           |
-| `npm run typecheck` / `npm run lint` | Check the code                                          |
-| `npm run db:generate`                | Write a migration after changing `src/lib/db/schema.ts` |
-| `npm run db:migrate`                 | Apply migrations to the local database                  |
-| `npm run db:studio`                  | Browse the database                                     |
+| Script                               | What it does                                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `npm run dev`                        | Start the app                                                                                      |
+| `npm run fetch`                      | Fetch jobs from all sources (`-- --force` ignores rate limits; `-- remotive jobicy` picks sources) |
+| `npm run match`                      | Score the top jobs with Claude (`-- --limit 10`)                                                   |
+| `npm run profile:seed`               | Load a profile from `data/profile.json`                                                            |
+| `npm test`                           | Run unit tests (Vitest)                                                                            |
+| `npm run typecheck` / `npm run lint` | Check the code                                                                                     |
+| `npm run db:generate`                | Write a migration after changing `src/lib/db/schema.ts`                                            |
+| `npm run db:migrate`                 | Apply migrations to the local database                                                             |
+| `npm run db:studio`                  | Browse the database                                                                                |
 
 ## Roadmap
 
@@ -70,6 +97,9 @@ Everything in `data/` is gitignored, so your profile and resume stay on your mac
 2. ~~Profile page: skills, roles, locations, resume~~
 3. ~~Free sources: Remotive, Remote OK, Jobicy, We Work Remotely, Arbeitnow, Greenhouse/Lever/Ashby boards~~
 4. ~~Pipeline (filter, de-duplicate, keyword score) and the job list UI~~
-5. Claude match scoring with reasons and missing skills
+5. ~~Claude match scoring with reasons, gaps and an eligibility check~~
 6. More sources (JSearch for LinkedIn/Glassdoor, Vietnamese job sites), scheduled fetching, and optional scraper adapters
+
+```
+
 ```

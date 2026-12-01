@@ -8,6 +8,15 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+export interface LlmReasons {
+  summary: string;
+  matched: string[];
+  missing: string[];
+  /** Whether someone in the profile's locations can take the job. */
+  eligibility: "eligible" | "restricted" | "unclear";
+  eligibilityNote: string;
+}
+
 export const jobStatuses = ["new", "saved", "applied", "hidden"] as const;
 export type JobStatus = (typeof jobStatuses)[number];
 
@@ -41,11 +50,14 @@ export const jobs = sqliteTable(
       .notNull()
       .default(sql`'[]'`),
     llmScore: real("llm_score"),
-    llmReasons: text("llm_reasons", { mode: "json" }).$type<{
-      summary: string;
-      matched: string[];
-      missing: string[];
-    }>(),
+    llmReasons: text("llm_reasons", { mode: "json" }).$type<LlmReasons>(),
+    /** Model that produced llmScore, and when. */
+    llmModel: text("llm_model"),
+    llmScoredAt: integer("llm_scored_at", { mode: "timestamp" }),
+    /** Hash of the profile + prompt version used; a mismatch means the score is stale. */
+    llmProfileHash: text("llm_profile_hash"),
+    /** Last scoring error (e.g. a refusal); cleared on success. */
+    llmError: text("llm_error"),
     status: text("status", { enum: jobStatuses }).notNull().default("new"),
     firstSeenAt: integer("first_seen_at", { mode: "timestamp" })
       .notNull()
@@ -58,6 +70,7 @@ export const jobs = sqliteTable(
     uniqueIndex("jobs_dedupe_key_idx").on(t.dedupeKey),
     index("jobs_status_idx").on(t.status),
     index("jobs_keyword_score_idx").on(t.keywordScore),
+    index("jobs_llm_score_idx").on(t.llmScore),
   ],
 );
 
