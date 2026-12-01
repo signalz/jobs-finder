@@ -1,0 +1,14 @@
+{
+  "skills": [
+    { "name": "TypeScript", "weight": 3 },
+    { "name": "React", "weight": 3 },
+    { "name": "Node.js", "weight": 2 },
+    { "name": "Docker", "weight": 1 }
+  ],
+  "roles": ["Senior Frontend Engineer", "Full-stack Engineer"],
+  "yearsExperience": 5,
+  "locations": ["Vietnam", "Ho Chi Minh City"],
+  "includeRemote": true,
+  "minSalaryUsd": null,
+  "resumeText": null
+}

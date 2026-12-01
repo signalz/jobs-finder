@@ -29,6 +29,19 @@ npm run db:migrate           # creates data/jobs.db
 npm run dev                  # http://localhost:3000
 ```
 
+## Your profile
+
+Jobs are searched and ranked against your profile: weighted skills, target roles, locations, remote preference, minimum salary and resume text. Edit it at `/profile`, or load it from a JSON file:
+
+```bash
+cp profile.example.json data/profile.json   # then edit it
+npm run profile:seed                        # or: npm run profile:seed -- path/to/file.json
+```
+
+Everything in `data/` is gitignored, so your profile and resume stay on your machine.
+
+```
+
 ## Scripts
 
 | Script                               | What it does                                            |
@@ -42,8 +55,9 @@ npm run dev                  # http://localhost:3000
 ## Roadmap
 
 1. ~~Scaffold: Next.js, SQLite with Drizzle, source interface~~
-2. Profile page: skills, roles, locations, resume
+2. ~~Profile page: skills, roles, locations, resume~~
 3. First sources: JSearch, Remotive, Greenhouse/Lever
 4. Pipeline (normalize, de-duplicate, keyword score) and the job list UI
 5. Claude match scoring with reasons and missing skills
 6. More sources, a `npm run fetch` CLI for cron, and optional scraper adapters
+```
